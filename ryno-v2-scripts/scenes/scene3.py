@@ -20,12 +20,15 @@ def scene3_animation():
 def scene3(step):
     """Scene 3: """
 
-    res = "" # default value
-    
+    scene = 'scene3'
+
     if step == 14:
         res = scene3_animation()
-    
+    else:
+        # Game has ended after the terminal sequence
+        res = "..."
+
     # Update the step
     next_step = step + 1
 
-    return res, next_step
+    return scene, res, next_step

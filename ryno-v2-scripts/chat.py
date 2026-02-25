@@ -40,10 +40,10 @@ def manage_scenes(scene, message, user_id, vector, step):
         question = response_obj["question"]
         choices = response_obj["responses"]
 
-        # [Return question and choices to the frontend]
+        # [Return question and responses to the frontend]
         if next_step >= 14:
             scene = 'scene3'
-        res = {"question": question, "choices": choices}
+        res = {"question": question, "responses": choices}
         return scene, res, next_step
     elif scene == 'scene3':
         return scene3(step)
@@ -132,10 +132,7 @@ def process_message(user_id, entered_password, message):
                     step = next_step
     else:
         # [If scene is not either 'scene1' or 'scene2', follow the usual flow.]
-        if scene != 'scene3':
-            scene, res, next_step = manage_scenes(scene, message, user_id, user_vector, step)
-        else:
-            res, next_step = manage_scenes(scene, message, user_id, user_vector, step)
+        scene, res, next_step = manage_scenes(scene, message, user_id, user_vector, step)
 
     # [Update the next step and scene]
     step = next_step
@@ -151,8 +148,10 @@ def process_message(user_id, entered_password, message):
         'uuid': unique_id,
         'user_id': user_id,
         'step': step,
-        'scene': scene
+        'scene': scene,
     }
+    if start_time is not None:
+        user_metadata['start_time'] = start_time
     # Append user's message metadata and vector to payload if vector is not None
     if user_vector is not None:
         payload.append((unique_id, user_vector, user_metadata))
@@ -183,21 +182,21 @@ def process_message(user_id, entered_password, message):
         'uuid': ryno_unique_id,
         'user_id': user_id,
         'step': step,
-        'scene': scene
+        'scene': scene,
     }
 
     # [Add start_time to metadata only at the beginning of scene1 or scene2]
-    if (scene == 'scene1' and step == 4) or (scene == 'scene2' and step == 5): 
-        print(f"I went here!") 
+    if (scene == 'scene1' and step == 4) or (scene == 'scene2' and step == 5):
+        print(f"I went here!")
         # [Prevent resetting start_time for every request]
         if start_time is None:
             print("The start_time is None. Setting a new one.")
             start_time = time.time()
 
-    # [Add the start time to metadata]
+    # [Add the start time to conversation metadata so it persists across requests]
     if start_time is not None:
-        metadata['start_time'] = start_time
-        print(f"Set start_time: {metadata['start_time']}")
+        ryno_metadata['start_time'] = start_time
+        print(f"Set start_time: {start_time}")
 
     # Append Ryno's response metadata and vector to payload if vector is not None
     if ryno_vector is not None:
