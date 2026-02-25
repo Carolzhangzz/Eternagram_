@@ -211,9 +211,10 @@ const App = () => {
             });
           };
 
-          const terminalIndex = item.indexOf(terminal.keys[0]);
-          console.log(terminalIndex, item, terminal.keys[0]);
-          if (terminalIndex != -1) {
+          // Find which terminal key matches this response item
+          const keyIndex = terminal.keys.findIndex(key => item.includes(key));
+          console.log(keyIndex, item, terminal.keys);
+          if (keyIndex !== -1) {
             document
               .querySelector("input#input")
               .setAttribute("disabled", true);
@@ -221,7 +222,7 @@ const App = () => {
             setIsShowTerminal(() => true);
 
             const addTerminal = async () => {
-              for (const text of terminal.messages[terminalIndex]) {
+              for (const text of terminal.messages[keyIndex]) {
                 await sleep(1000);
                 setTerminalMessage((pre) => {
                   return [...pre, { it: true, text }];
@@ -375,7 +376,7 @@ const App = () => {
                               <div
                                 className="message-choice"
                                 key={`${messageIndex}-${choiceIndex}`}
-                                onClick={() => setMessage(choice)}
+                                onClick={() => handleSend(choice)}
                               >
                                 <p>{choice}</p>
                               </div>
